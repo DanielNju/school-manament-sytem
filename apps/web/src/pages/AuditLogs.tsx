@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../lib/auth';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../lib/api';
+import { Table } from '../components/Table';
+import { Pagination } from '../components/Pagination';
 
 interface AuditLog {
   id: string;
@@ -27,10 +29,6 @@ interface AuditLogListResponse {
 }
 
 export default function AuditLogs() {
-  const _auth = useAuth();
-  const [logs, setLogs] = useState<AuditLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const pageSize = 25;
   const [userId, setUserId] = useState('');
@@ -39,35 +37,26 @@ export default function AuditLogs() {
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
 
-  const fetchLogs = async () => {
-    setLoading(true);
-    try {
+  const { data: result, isLoading: loading, isError } = useQuery({
+    queryKey: ['audit-logs', page, pageSize, userId, action, resource, dateFrom, dateTo],
+    queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
         page_size: pageSize.toString(),
         ...(userId && { user_id: userId }),
         ...(action && { action }),
         ...(resource && { resource }),
-        ...(dateFrom && { date_from: dateFrom }),
-        ...(dateTo && { date_to: dateTo }),
+        ...(dateFrom && { date_from: new Date(dateFrom).toISOString() }),
+        ...(dateTo && { date_to: new Date(dateTo).toISOString() }),
       });
-      const res = await api<AuditLogListResponse>(`/audit-logs?${params}`);
-      setLogs(res.data);
-      setTotal(res.meta.total);
-    } catch (err) {
-      console.error('Failed to fetch audit logs:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchLogs();
-  }, [page, userId, action, resource, dateFrom, dateTo]);
+      return api<AuditLogListResponse>(`/audit-logs?${params}`);
+    },
+  });
+  const logs = result?.data ?? [];
+  const total = result?.meta.total ?? 0;
 
   const handleSearch = () => {
     setPage(1);
-    fetchLogs();
   };
 
   const handleReset = () => {
@@ -77,7 +66,6 @@ export default function AuditLogs() {
     setDateFrom('');
     setDateTo('');
     setPage(1);
-    fetchLogs();
   };
 
   const formatDate = (dateStr: string) => {
@@ -89,6 +77,7 @@ export default function AuditLogs() {
       <h1 className="text-2xl font-semibold">Audit Logs</h1>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        {isError && <p role="alert" className="border-b border-red-200 bg-red-50 p-3 text-sm text-red-700">Could not load audit logs. Try again.</p>}
         <div className="border-b border-slate-200 p-4">
           <div className="flex flex-wrap gap-4 mb-4">
             <div className="flex-1 min-w-[200px]">
@@ -158,7 +147,7 @@ export default function AuditLogs() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <Table>
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -206,29 +195,9 @@ export default function AuditLogs() {
               )}
             </tbody>
           </table>
-        </div>
+        </Table>
 
-        <div className="border-t border-slate-200 px-4 py-3 flex items-center justify-between">
-          <div className="text-sm text-slate-600">
-            Showing {logs.length} of {total} logs
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1 || loading}
-              className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => setPage((p) => p + 1)}
-              disabled={page * pageSize >= total || loading}
-              className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} disabled={loading} />
       </div>
     </div>
   );

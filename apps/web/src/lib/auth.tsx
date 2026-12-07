@@ -9,6 +9,7 @@ import {
 } from 'react';
 import type { MeResponse, PermissionKey } from '@hsms/shared';
 import { api, refreshSession, setAccessToken } from './api';
+import { queryClient } from './queryClient';
 
 interface AuthState {
   user: MeResponse | null;
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (identifier: string, password: string, twoFactorCode?: string) => {
+    queryClient.clear();
     const res = await api<{ access_token: string }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify({ identifier, password, ...(twoFactorCode ? { twoFactorCode } : {}) }),
@@ -49,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
     setAccessToken(null);
     setUser(null);
+    queryClient.clear();
   }, []);
 
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {

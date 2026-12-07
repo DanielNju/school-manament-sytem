@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { useAuth } from '../lib/auth';
 import { Can } from '../components/Can';
 import { api } from '../lib/api';
+import { Table } from '../components/Table';
 import type { PermissionKey } from '@hsms/shared';
 
 interface RoleWithPermissions {
@@ -23,7 +23,6 @@ interface PermissionCatalogue {
 }
 
 export default function Roles() {
-  const _auth = useAuth();
   const [roles, setRoles] = useState<RoleWithPermissions[]>([]);
   const [permissions, setPermissions] = useState<PermissionCatalogue>({});
   const [loading, setLoading] = useState(true);
@@ -213,7 +212,7 @@ export default function Roles() {
         {loading ? (
           <div className="p-8 text-center text-slate-500">Loading...</div>
         ) : (
-          <div className="overflow-x-auto">
+          <Table>
             <table className="w-full">
               <thead className="bg-slate-50 border-b border-slate-200">
                 <tr>
@@ -277,7 +276,7 @@ export default function Roles() {
                 )}
               </tbody>
             </table>
-          </div>
+          </Table>
         )}
       </div>
 

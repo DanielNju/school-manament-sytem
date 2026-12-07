@@ -1,7 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useAuth } from '../lib/auth';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Can } from '../components/Can';
 import { api } from '../lib/api';
+import { Table } from '../components/Table';
+import { Pagination } from '../components/Pagination';
+import { Modal } from '../components/Modal';
 
 interface UserWithRoles {
   id: string;
@@ -37,11 +40,6 @@ interface Role {
 }
 
 export default function Users() {
-  const _auth = useAuth();
-  const [users, setUsers] = useState<UserWithRoles[]>([]);
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const pageSize = 25;
   const [search, setSearch] = useState('');
@@ -60,38 +58,24 @@ export default function Users() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
-  const fetchUsers = async () => {
-    setLoading(true);
-    try {
+  const { data: userResult, isLoading: loading, isError: usersFailed, refetch: fetchUsers } = useQuery({
+    queryKey: ['users', page, pageSize, search, statusFilter],
+    queryFn: async () => {
       const params = new URLSearchParams({
         page: page.toString(),
         page_size: pageSize.toString(),
         ...(search && { q: search }),
         ...(statusFilter && { status: statusFilter }),
       });
-      const res = await api<UserListResponse>(`/users?${params}`);
-      setUsers(res.data);
-      setTotal(res.meta.total);
-    } catch (err) {
-      console.error('Failed to fetch users:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchRoles = async () => {
-    try {
-      const res = await api<{ data: Role[] }>('/users/roles');
-      setRoles(res.data);
-    } catch (err) {
-      console.error('Failed to fetch roles:', err);
-    }
-  };
-
-  useEffect(() => {
-    fetchUsers();
-    fetchRoles();
-  }, [page, pageSize, search, statusFilter]);
+      return api<UserListResponse>(`/users?${params}`);
+    },
+  });
+  const users = userResult?.data ?? [];
+  const total = userResult?.meta.total ?? 0;
+  const { data: roles = [] } = useQuery({
+    queryKey: ['roles'],
+    queryFn: async () => (await api<{ data: Role[] }>('/users/roles')).data,
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,6 +203,7 @@ export default function Users() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        {usersFailed && <p role="alert" className="border-b border-red-200 bg-red-50 p-3 text-sm text-red-700">Could not load users. Try again.</p>}
         <div className="border-b border-slate-200 p-4">
           <div className="flex flex-wrap gap-4">
             <div className="flex-1 min-w-[200px]">
@@ -247,7 +232,7 @@ export default function Users() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <Table>
           <table className="w-full">
             <thead className="bg-slate-50 border-b border-slate-200">
               <tr>
@@ -309,37 +294,13 @@ export default function Users() {
               )}
             </tbody>
           </table>
-        </div>
+        </Table>
 
-        <div className="border-t border-slate-200 px-4 py-3 flex items-center justify-between">
-          <div className="text-sm text-slate-600">
-            Showing {users.length} of {total} users
-          </div>
-          <div className="flex gap-2">
-            <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              disabled={page === 1 || loading}
-              className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-50"
-            >
-              Previous
-            </button>
-            <button
-              onClick={() => setPage((p) => p + 1)}
-              disabled={page * pageSize >= total || loading}
-              className="rounded-md border border-slate-300 px-3 py-1 text-sm disabled:opacity-50"
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        <Pagination page={page} pageSize={pageSize} total={total} onPageChange={setPage} disabled={loading} />
       </div>
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <h2 className="text-xl font-semibold mb-4">
-              {editingUser ? 'Edit User' : 'Create User'}
-            </h2>
+        <Modal open title={editingUser ? 'Edit User' : 'Create User'} className="max-w-md" onClose={() => { setShowCreateModal(false); setEditingUser(null); resetForm(); }}>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium">Full Name *</label>
@@ -447,8 +408,7 @@ export default function Users() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {deleteConfirm && (

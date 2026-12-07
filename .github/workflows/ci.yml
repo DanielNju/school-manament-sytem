@@ -19,6 +19,8 @@ jobs:
       JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
       JWT_REFRESH_SECRET: ci-refresh-ci-refresh-ci-refresh-ci-refresh
       CORS_ORIGIN: http://localhost:5173
+      HSMS_INTEGRATION: '1'
+      HSMS_TEST_DATABASE_URL: postgres://hsms:hsms@localhost:5432/hsms_test
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -26,6 +28,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: pnpm db:migrate
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
