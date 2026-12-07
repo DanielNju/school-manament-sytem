@@ -15,6 +15,7 @@ interface AuthState {
   loading: boolean;
   login: (identifier: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** UI convenience only — the API enforces permissions. */
   can: (permission: PermissionKey) => boolean;
 }
@@ -50,15 +51,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }, []);
 
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    await api('/auth/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    // Refresh user to clear mustChangePassword flag
+    setUser(await api<MeResponse>('/me'));
+  }, []);
+
   const value = useMemo<AuthState>(
     () => ({
       user,
       loading,
       login,
       logout,
+      changePassword,
       can: (p) => (user?.permissions[p]?.length ?? 0) > 0,
     }),
-    [user, loading, login, logout],
+    [user, loading, login, logout, changePassword],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

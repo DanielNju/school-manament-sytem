@@ -6,7 +6,9 @@ export type ErrorCode =
   | 'CONFLICT'
   | 'BUSINESS_RULE'
   | 'RATE_LIMITED'
-  | 'INTERNAL_ERROR';
+  | 'INTERNAL_ERROR'
+  | 'INVALID_CURRENT_PASSWORD'
+  | 'INVALID_TOKEN';
 
 /** Error envelope per docs/API-SPECIFICATION.md §1 */
 export class AppError extends Error {

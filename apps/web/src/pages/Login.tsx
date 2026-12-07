@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
@@ -64,6 +64,11 @@ export default function Login() {
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <p className="text-sm text-center">
+          <Link to="/forgot-password" className="text-blue-700 hover:underline">
+            Forgot password?
+          </Link>
+        </p>
       </form>
     </div>
   );

@@ -5,6 +5,7 @@ import { loadPrincipal as defaultLoader } from './modules/auth/principal';
 import { healthRouter } from './modules/health/health.routes';
 import { meRouter } from './modules/me/me.routes';
 import { studentsRouter } from './modules/students/students.routes';
+import { usersRouter } from './modules/users/users.routes';
 import type { PrincipalLoader } from './types';
 
 export interface RouterDeps {
@@ -22,6 +23,7 @@ export function createRouter({ loadPrincipal = defaultLoader }: RouterDeps = {})
   // authenticated
   router.use('/me', authed, meRouter);
   router.use('/students', authed, studentsRouter);
+  router.use('/users', authed, usersRouter);
   // TODO: mount each new module here as it is built (see docs/BUILD-GUIDE.md "Add a module")
 
   return router;

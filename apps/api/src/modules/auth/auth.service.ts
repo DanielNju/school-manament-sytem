@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, gt, or } from 'drizzle-orm';
 import jwt from 'jsonwebtoken';
 import { env } from '../../config/env';
 import { db } from '../../db/client';
@@ -9,6 +9,7 @@ import { AppError, unauthenticated } from '../../utils/errors';
 
 const MAX_FAILED = 5;
 const LOCK_MINUTES = 15;
+const RESET_TOKEN_TTL_MINUTES = 30;
 const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 
 // Constant-time-ish dummy hash so unknown users cost the same as wrong passwords
@@ -131,4 +132,90 @@ export async function logout(rawToken: string | undefined) {
       .set({ revokedAt: new Date() })
       .where(and(eq(refreshTokens.familyId, row.familyId)));
   }
+}
+
+export async function changePassword(userId: string, currentPassword: string, newPassword: string) {
+  const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  if (!user) throw unauthenticated('Account not available');
+
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) throw new AppError(400, 'INVALID_CURRENT_PASSWORD', 'Current password is incorrect');
+
+  const newHash = await bcrypt.hash(newPassword, 12);
+  await db
+    .update(users)
+    .set({
+      passwordHash: newHash,
+      mustChangePassword: false,
+      failedAttempts: 0,
+      lockedUntil: null,
+    })
+    .where(eq(users.id, userId));
+
+  // Revoke all refresh tokens for this user (force re-login on other devices)
+  await db
+    .update(refreshTokens)
+    .set({ revokedAt: new Date() })
+    .where(eq(refreshTokens.userId, userId));
+}
+
+export async function forgotPassword(identifier: string) {
+  // Always return success to prevent user enumeration
+  const id = identifier.trim().toLowerCase();
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(or(eq(users.email, id), eq(users.phone, identifier.trim())))
+    .limit(1);
+
+  if (!user || !user.email) return; // Silent success
+
+  const rawToken = randomBytes(32).toString('base64url');
+  const tokenHash = sha256(rawToken);
+  const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MINUTES * 60_000);
+
+  // Store reset token in user record
+  await db
+    .update(users)
+    .set({
+      resetTokenHash: tokenHash,
+      resetTokenExpiresAt: expiresAt,
+    })
+    .where(eq(users.id, user.id));
+
+  // TODO: Send email via mail adapter with rawToken
+  // For now, log it (in development)
+  if (env.NODE_ENV !== 'production') {
+    console.log(`[DEV] Password reset token for ${user.email}: ${rawToken}`);
+  }
+}
+
+export async function resetPassword(token: string, newPassword: string) {
+  const tokenHash = sha256(token);
+  const [user] = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.resetTokenHash, tokenHash), gt(users.resetTokenExpiresAt, new Date())))
+    .limit(1);
+
+  if (!user) throw new AppError(400, 'INVALID_TOKEN', 'Reset token is invalid or expired');
+
+  const newHash = await bcrypt.hash(newPassword, 12);
+  await db
+    .update(users)
+    .set({
+      passwordHash: newHash,
+      mustChangePassword: false,
+      resetTokenHash: null,
+      resetTokenExpiresAt: null,
+      failedAttempts: 0,
+      lockedUntil: null,
+    })
+    .where(eq(users.id, user.id));
+
+  // Revoke all refresh tokens
+  await db
+    .update(refreshTokens)
+    .set({ revokedAt: new Date() })
+    .where(eq(refreshTokens.userId, user.id));
 }

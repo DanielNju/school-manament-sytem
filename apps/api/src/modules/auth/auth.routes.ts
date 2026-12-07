@@ -1,11 +1,13 @@
 import { Router, type Request, type Response } from 'express';
 import rateLimit from 'express-rate-limit';
-import { loginSchema } from '@hsms/shared';
+import { loginSchema, changePasswordSchema, forgotPasswordSchema, resetPasswordSchema } from '@hsms/shared';
+import { authenticate } from '../../middleware/authenticate';
 import { env } from '../../config/env';
 import { audit } from '../../middleware/audit';
 import { validate } from '../../middleware/validate';
 import { AppError, unauthenticated } from '../../utils/errors';
 import * as service from './auth.service';
+import { loadPrincipal as defaultLoader } from './principal';
 
 const COOKIE = 'hsms_refresh';
 const COOKIE_PATH = '/api/v1/auth';
@@ -29,6 +31,17 @@ const requireXhr = (req: Request) => {
 const loginLimiter = rateLimit({
   windowMs: 60_000,
   limit: env.NODE_ENV === 'test' ? 1000 : 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  handler: (_req, res) =>
+    res
+      .status(429)
+      .json({ error: { code: 'RATE_LIMITED', message: 'Too many attempts. Try again soon.' } }),
+});
+
+const authLimiter = rateLimit({
+  windowMs: 60_000,
+  limit: env.NODE_ENV === 'test' ? 1000 : 3,
   standardHeaders: true,
   legacyHeaders: false,
   handler: (_req, res) =>
@@ -100,4 +113,64 @@ authRouter.post('/logout', async (req, res, next) => {
   }
 });
 
-// TODO: /auth/forgot-password, /auth/reset-password, /auth/change-password, /auth/2fa/verify
+// Change password (requires authentication)
+authRouter.post(
+  '/change-password',
+  authenticate(defaultLoader),
+  validate(changePasswordSchema),
+  async (req, res, next) => {
+    try {
+      const { currentPassword, newPassword } = req.body as {
+        currentPassword: string;
+        newPassword: string;
+      };
+      await service.changePassword(req.principal!.userId, currentPassword, newPassword);
+      await audit(req, {
+        userId: req.principal!.userId,
+        action: 'auth.change_password',
+        resource: 'user',
+        resourceId: req.principal!.userId,
+      });
+      res.json({ data: { message: 'Password changed successfully' }, meta: { request_id: req.requestId } });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
+// Forgot password (public, rate limited)
+authRouter.post(
+  '/forgot-password',
+  authLimiter,
+  validate(forgotPasswordSchema),
+  async (req, res, next) => {
+    try {
+      const { identifier } = req.body as { identifier: string };
+      await service.forgotPassword(identifier);
+      // Always return success to prevent user enumeration
+      res.json({ data: { message: 'If the account exists, a reset link has been sent' }, meta: { request_id: req.requestId } });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
+
+// Reset password (public, rate limited)
+authRouter.post(
+  '/reset-password',
+  authLimiter,
+  validate(resetPasswordSchema),
+  async (req, res, next) => {
+    try {
+      const { token, newPassword } = req.body as { token: string; newPassword: string };
+      await service.resetPassword(token, newPassword);
+      await audit(req, {
+        action: 'auth.reset_password',
+        resource: 'user',
+      });
+      res.json({ data: { message: 'Password has been reset' }, meta: { request_id: req.requestId } });
+    } catch (e) {
+      next(e);
+    }
+  },
+);
