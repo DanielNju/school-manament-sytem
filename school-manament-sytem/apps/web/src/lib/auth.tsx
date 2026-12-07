@@ -1,0 +1,70 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
+import type { MeResponse, PermissionKey } from '@hsms/shared';
+import { api, refreshSession, setAccessToken } from './api';
+
+interface AuthState {
+  user: MeResponse | null;
+  loading: boolean;
+  login: (identifier: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
+  /** UI convenience only — the API enforces permissions. */
+  can: (permission: PermissionKey) => boolean;
+}
+
+const Ctx = createContext<AuthState | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [user, setUser] = useState<MeResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        if (await refreshSession()) setUser(await api<MeResponse>('/me'));
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, []);
+
+  const login = useCallback(async (identifier: string, password: string) => {
+    const res = await api<{ access_token: string }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ identifier, password }),
+    });
+    setAccessToken(res.access_token);
+    setUser(await api<MeResponse>('/me'));
+  }, []);
+
+  const logout = useCallback(async () => {
+    await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    setAccessToken(null);
+    setUser(null);
+  }, []);
+
+  const value = useMemo<AuthState>(
+    () => ({
+      user,
+      loading,
+      login,
+      logout,
+      can: (p) => (user?.permissions[p]?.length ?? 0) > 0,
+    }),
+    [user, loading, login, logout],
+  );
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useAuth() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useAuth must be used inside <AuthProvider>');
+  return v;
+}

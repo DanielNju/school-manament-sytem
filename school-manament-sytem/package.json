@@ -1,0 +1,31 @@
+{
+  "name": "hsms",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "CBC School Management System (monorepo)",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel --filter @hsms/api --filter @hsms/web dev",
+    "build": "pnpm -r build",
+    "lint": "eslint .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "db:up": "docker compose up -d",
+    "db:down": "docker compose down",
+    "db:generate": "pnpm --filter @hsms/api db:generate",
+    "db:migrate": "pnpm --filter @hsms/api db:migrate",
+    "db:seed": "pnpm --filter @hsms/api db:seed"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.13.0",
+    "eslint": "^9.13.0",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.3",
+    "typescript-eslint": "^8.11.0"
+  }
+}
