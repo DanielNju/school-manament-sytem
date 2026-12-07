@@ -26,7 +26,7 @@ export const NAV: NavItem[] = [
   { label: 'Users', to: '/users', anyOf: ['users.view'] },
   { label: 'Roles', to: '/roles', anyOf: ['roles.view'] },
   { label: 'Audit Logs', to: '/audit-logs', anyOf: ['audit_logs.view'] },
-  { label: 'Two-factor authentication', to: '/two-factor', anyOf: [] },
+  { label: 'Two-factor authentication', to: '/two-factor', anyOf: ['users.view'] },
   { label: 'Settings', to: '/settings', anyOf: ['settings.view'] },
 ];
 

@@ -2,10 +2,10 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../../app';
 import { db } from '../../db/client';
-import { users, refreshTokens, roles, userRoles, permissions, rolePermissions } from '../../db/schema';
-import { eq, and } from 'drizzle-orm';
+import { users, refreshTokens, roles, userRoles } from '../../db/schema';
+import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { createHash } from 'node:crypto';
 import { env } from '../../config/env';
 import { loadPrincipal } from './principal';
 
@@ -144,23 +144,24 @@ describe('Auth Integration Tests (DB-backed)', () => {
 
       const cookies = loginRes.headers['set-cookie']!;
       expect(cookies).toBeDefined();
+      const cookie = cookies[0]!;
 
       // First refresh should work
       const refreshRes1 = await request(app)
         .post('/api/v1/auth/refresh')
         .set('X-Requested-With', 'hsms')
-        .set('Cookie', cookies[0])
+        .set('Cookie', cookie)
         .expect(200);
 
       expect(refreshRes1.body.data.access_token).toBeDefined();
-      const newCookies = refreshRes1.headers['set-cookie'];
+      const newCookies = refreshRes1.headers['set-cookie']!;
       expect(newCookies).toBeDefined();
 
       // Second refresh with OLD cookie should fail (reuse detection)
       const refreshRes2 = await request(app)
         .post('/api/v1/auth/refresh')
         .set('X-Requested-With', 'hsms')
-        .set('Cookie', cookies[0])
+        .set('Cookie', cookie)
         .expect(401);
 
       expect(refreshRes2.body.error.code).toBe('UNAUTHENTICATED');
@@ -188,19 +189,20 @@ describe('Auth Integration Tests (DB-backed)', () => {
         .expect(200);
 
       const cookies = loginRes.headers['set-cookie']!;
+      const cookie = cookies[0]!;
 
       // Logout
       await request(app)
         .post('/api/v1/auth/logout')
         .set('X-Requested-With', 'hsms')
-        .set('Cookie', cookies[0])
+        .set('Cookie', cookie)
         .expect(204);
 
       // Refresh should fail after logout
       const refreshRes = await request(app)
         .post('/api/v1/auth/refresh')
         .set('X-Requested-With', 'hsms')
-        .set('Cookie', cookies[0])
+        .set('Cookie', cookie)
         .expect(401);
 
       expect(refreshRes.body.error.code).toBe('UNAUTHENTICATED');
@@ -221,6 +223,7 @@ describe('Auth Integration Tests (DB-backed)', () => {
 
       const accessToken = loginRes.body.data.access_token;
       const cookies = loginRes.headers['set-cookie']!;
+      const cookie = cookies[0]!;
 
       // Change password
       const changeRes = await request(app)
@@ -240,7 +243,7 @@ describe('Auth Integration Tests (DB-backed)', () => {
       const refreshRes = await request(app)
         .post('/api/v1/auth/refresh')
         .set('X-Requested-With', 'hsms')
-        .set('Cookie', cookies[0])
+        .set('Cookie', cookie)
         .expect(401);
 
       expect(refreshRes.body.error.code).toBe('UNAUTHENTICATED');
@@ -318,7 +321,7 @@ describe('Auth Integration Tests (DB-backed)', () => {
         .expect(200);
 
       // Get token from DB (in real app this would be emailed)
-      const [user] = await db.select().from(users).where(eq(users.email, TEST_USER.email)).limit(1);
+      const [_user] = await db.select().from(users).where(eq(users.email, TEST_USER.email)).limit(1);
       
       // We can't easily test the token since it's hashed, but we can verify the flow
       // For this test, we'll just verify the endpoint rejects invalid tokens
@@ -335,7 +338,7 @@ describe('Auth Integration Tests (DB-backed)', () => {
 
       // Manually set an expired token
       const expiredToken = 'expired-token';
-      const tokenHash = require('crypto').createHash('sha256').update(expiredToken).digest('hex');
+      const tokenHash = createHash('sha256').update(expiredToken).digest('hex');
       await db
         .update(users)
         .set({
