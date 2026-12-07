@@ -74,7 +74,11 @@ export function scoreToLevel(score: number, maxMarks: number, bands: ScoreBand[]
   return band ? band.levelCode : null;
 }
 
-/** Average points across learning areas, ignoring absent/exempt (null) entries. */
+/**
+ * Average assessment points within one learning-area result only, ignoring
+ * absent/exempt entries. Never use this across learning areas to rank learners;
+ * the school baseline explicitly prohibits an overall aggregate.
+ */
 export function averagePoints(points: (number | null)[]): number | null {
   const valid = points.filter((p): p is number => p !== null);
   if (valid.length === 0) return null;

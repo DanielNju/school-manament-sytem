@@ -46,7 +46,7 @@ gantt
 
 | Task | Deliverable |
 |---|---|
-| Requirements confirmed with Principal (see `PRINCIPAL-CONSULTATION-CONFIRMED.md`) | Signed-off MVP scope |
+| Prepare working requirements baseline (see `PRINCIPAL-CONSULTATION-CONFIRMED.md`); obtain actual school records and approvals | Reviewable MVP scope; school-specific sign-off remains a release gate |
 | Monorepo setup (pnpm workspaces), TypeScript, ESLint, Prettier, Husky | Repo |
 | CI pipeline (lint, test, build), preview deploys | Green pipeline |
 | Docker Compose: Postgres, Redis | One-command dev environment |

@@ -1,6 +1,6 @@
-# Principal Consultation — Confirmed Decisions
+# Principal Consultation — Working Baseline
 
-**Status:** Confirmed by Principal on 2026-12-07. Supersedes the draft in `PRINCIPAL-CONSULTATION-RESPONSE.md`.
+**Status:** Scenario response prepared at the user's direction on 2026-12-07. This is a proposed working baseline, not evidence of an actual Principal consultation or approval. Supersedes the draft only as the current project assumption set; school-specific records and real sign-off remain outstanding.
 **Reference:** CBC-SPECIFICATION.md §12, PRINCIPAL-BRIEF-ADDENDUM.md §10
 
 ---
@@ -106,7 +106,7 @@
 | **Hosting** | Cloud VPS (Kenya data residency). Budget approved. |
 | **System champion** | Deputy Principal (Academic) + ICT Teacher. |
 | **Devices** | Design for low-end Android (360px), unstable 3G. Draft-save for marks/attendance. |
-| **Go-live** | Term 1, 2026 start. Freeze window: exam weeks + report-card weeks. |
+| **Go-live** | Rebaseline required. The previously proposed Term 1, 2026 target has passed as of 2026-12-07. New target term/date must be agreed before release planning. Freeze window: exam weeks + report-card weeks. |
 | **Data migration** | Principal supplies: learners (CSV), guardians, staff, fee balances, historical results (last 2 years). Cut-off: 2 weeks before go-live. |
 | **2FA** | Mandatory for Super Admin, Principal, Bursar, CBC Coordinator. |
 
@@ -123,15 +123,15 @@
 | Staff roster CSV | Before Sprint S2 |
 | Approved website content (text, logos, photos with consent) | Before Phase 3 |
 | Admissions privacy notice text | Before Phase 3 |
-| Guardian consent form (photos + data processing) | Before Phase 1 (admission) |
+| Guardian consent form for optional public learner photos; privacy notice and lawful-basis review for each processing purpose | Before public gallery launch; admission processing requires approved privacy notice |
 
 ---
 
-## 10. Principal Sign-Off
+## 10. Principal Sign-Off (Outstanding)
 
 | Role | Name | Signature | Date |
 |------|------|-----------|------|
-| Principal | | | 2026-12-07 |
+| Principal | | | |
 | Deputy Principal (Academic) | | | |
 | CBC Coordinator | | | |
 | Bursar | | | |

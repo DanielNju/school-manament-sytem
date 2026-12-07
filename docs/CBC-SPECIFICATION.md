@@ -1,7 +1,7 @@
 # CBC-SPECIFICATION.md — CBC School Management System
 
 **Client:** Principal of a CBC-based school, Kenya
-**Status:** v1.1 confirmed baseline. Extends `REQUIREMENTS.md`, `DATABASE-DESIGN.md` and `PERMISSIONS.md`. School-specific assessment and report decisions confirmed by Principal; see `PRINCIPAL-CONSULTATION-CONFIRMED.md`.
+**Status:** v1.1 working baseline. Extends `REQUIREMENTS.md`, `DATABASE-DESIGN.md` and `PERMISSIONS.md`. Proposed school-specific assessment and report decisions are captured in `PRINCIPAL-CONSULTATION-CONFIRMED.md`; actual Principal approval and supplied school artifacts remain outstanding.
 
 ## 1. Project Brief (from the Principal)
 

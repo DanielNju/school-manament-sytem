@@ -207,10 +207,10 @@ The principal listed five areas. Recommended sequence, with the reason for each:
 
 ## 10. Principal Consultation (confirmed decisions)
 
-See `PRINCIPAL-CONSULTATION-CONFIRMED.md` for the Principal-confirmed decisions. The research-backed draft in `PRINCIPAL-CONSULTATION-RESPONSE.md` is retained for reference only.
+See `PRINCIPAL-CONSULTATION-CONFIRMED.md` for the current working baseline drafted as a Principal-response scenario. It is not actual Principal confirmation; obtain the listed school records and sign-off before production configuration. The research-backed draft in `PRINCIPAL-CONSULTATION-RESPONSE.md` is retained for reference.
 
 **Additional items the brief didn't ask but we need:**
-1. Written guardian consent for photos and data processing, and who the school's data-protection contact is.
+1. Guardian consent for optional public-facing learner photos, plus an approved privacy notice and lawful basis for each processing purpose. ODPC guidance distinguishes consent from other lawful bases; do not bundle optional gallery consent with core education records. See the [Data Protection Act, section 33](https://www.odpc.go.ke/wp-content/uploads/2024/02/TheDataProtectionAct__No24of2019.pdf) and [ODPC Guidance Notes for Processing Children's Data](https://www.odpc.go.ke/wp-content/uploads/2025/11/ODPC-%E2%80%93-Guidance-Note-for-Processing-Childrens-Data.pdf). Also identify the school's data-protection contact.
 2. Budget for hosting, domain, SMS and any payment-gateway fees.
 3. Who supplies existing learner data, in what format, and the cut-off date for migration.
 4. Target go-live term and any dates to avoid (exams, report-card weeks).
@@ -223,6 +223,6 @@ See `PRINCIPAL-CONSULTATION-CONFIRMED.md` for the Principal-confirmed decisions.
 | `PERMISSIONS.md` + `API-SPECIFICATION.md` | Route permission references are inventoried in both documents; API keys must be exact catalog keys. Event names are not permission keys. |
 | `DATABASE-DESIGN.md` + `CBC-SPECIFICATION.md` | CBC result modes, evidence, feedback, review records, immutable scale/template versions, and separation of school results from KNEC imports are specified. |
 | `USER-FLOWS.md` | Teacher submission, review, locked correction, report publication, admissions, and website flows are specified; CBC flow now calls out scale versions and KNEC separation. |
-| `PRINCIPAL-CONSULTATION-CONFIRMED.md` | Principal-confirmed decisions documented. `PRINCIPAL-CONSULTATION-RESPONSE.md` retained as research reference. |
+| `PRINCIPAL-CONSULTATION-CONFIRMED.md` | Scenario-based working baseline documented; real Principal approval and school artifacts remain outstanding. `PRINCIPAL-CONSULTATION-RESPONSE.md` retained as research reference. |
 
 Other requirements in this addendum are proposals that must be prioritized against the roadmap and approved scope; listing an FR number does not mean its implementation is complete.
