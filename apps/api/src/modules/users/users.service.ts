@@ -87,7 +87,7 @@ export async function listUsers(
 
   // Fetch roles for each user
   const userIds = data.map((u) => u.id);
-  let roleMap: Map<string, { roleIds: string[]; roleNames: string[] }> = new Map();
+  const roleMap: Map<string, { roleIds: string[]; roleNames: string[] }> = new Map();
   if (userIds.length > 0) {
     const userRoleRows = await db
       .select({
@@ -179,7 +179,7 @@ export async function createUser(
       fullName,
       passwordHash,
       status,
-      mustChangePassword: false,
+      mustChangePassword: true,
     })
     .returning({ id: users.id });
 
@@ -200,7 +200,7 @@ export async function createUser(
 
 export async function updateUser(
   id: string,
-  input: { email?: string | null; phone?: string | null; fullName?: string; status?: 'active' | 'inactive' | 'locked'; roleIds?: string[] },
+  input: { email?: string | null; phone?: string | null; fullName?: string; status?: 'active' | 'inactive' | 'locked'; roleIds?: string[]; password?: string },
 ) {
   const [existing] = await db.select().from(users).where(eq(users.id, id)).limit(1);
   if (!existing) throw notFound('User not found');
@@ -222,8 +222,13 @@ export async function updateUser(
       ...(input.phone !== undefined && { phone: input.phone }),
       ...(input.fullName !== undefined && { fullName: input.fullName }),
       ...(input.status !== undefined && { status: input.status }),
+      ...(input.password !== undefined && { passwordHash: await bcrypt.hash(input.password, 12), mustChangePassword: true }),
     })
     .where(eq(users.id, id));
+
+  if (input.password !== undefined) {
+    await db.update(refreshTokens).set({ revokedAt: new Date() }).where(eq(refreshTokens.userId, id));
+  }
 
   // Update roles if provided
   if (input.roleIds !== undefined) {
@@ -284,6 +289,7 @@ export async function deleteUser(id: string, currentUserId: string) {
       mustChangePassword: false,
     })
     .where(eq(users.id, id));
+
 }
 
 // Roles
@@ -299,7 +305,7 @@ export async function listRoles(): Promise<RoleWithPermissions[]> {
   const roleRows = await db.select().from(roles);
 
   const roleIds = roleRows.map((r) => r.id);
-  let permissionMap: Map<string, { permissionId: string; permissionKey: string; scope: string }[]> = new Map();
+  const permissionMap: Map<string, { permissionId: string; permissionKey: string; scope: string }[]> = new Map();
   if (roleIds.length > 0) {
     const grantRows = await db
       .select({
@@ -375,19 +381,12 @@ export async function updateRolePermissions(roleId: string, grants: { permission
   if (!role) throw notFound('Role not found');
   if (role.isSystem) throw new AppError(400, 'BUSINESS_RULE', 'Cannot modify system role permissions');
 
-  // Delete existing permissions for this role
-  await db.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId));
-
-  // Insert new grants
-  if (grants.length > 0) {
-    await db.insert(rolePermissions).values(
-      grants.map((g) => ({
-        roleId,
-        permissionId: g.permissionId,
-        scope: g.scope,
-      })),
-    );
-  }
+  await db.transaction(async (tx) => {
+    await tx.delete(rolePermissions).where(eq(rolePermissions.roleId, roleId));
+    if (grants.length > 0) {
+      await tx.insert(rolePermissions).values(grants.map((g) => ({ roleId, permissionId: g.permissionId, scope: g.scope })));
+    }
+  });
 }
 
 export async function listPermissions() {

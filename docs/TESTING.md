@@ -1,5 +1,17 @@
 # TESTING.md
 
+## Database-backed integration test
+
+The user and role integration test lives in `apps/api/src/modules/users/users.integration.test.ts`. Run it only against a dedicated PostgreSQL test database after applying migrations. In PowerShell:
+
+```powershell
+$env:HSMS_INTEGRATION = '1'
+$env:HSMS_TEST_DATABASE_URL = 'postgres://test:test@localhost:5432/hsms_test'
+pnpm --filter @hsms/api test:integration
+```
+
+It uses uniquely named fixtures and cleans them up. It is skipped by the standard unit test run.
+
 ## 1. Goals
 1. Prevent wrong marks, wrong balances and data leaks, the three failures that destroy trust in a school system.
 2. Keep releases safe during term time.

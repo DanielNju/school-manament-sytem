@@ -7,6 +7,7 @@ export default function Login() {
   const { user, login } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -17,7 +18,7 @@ export default function Login() {
     setBusy(true);
     setError(null);
     try {
-      await login(identifier, password);
+      await login(identifier, password, twoFactorCode || undefined);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not sign in. Check your connection.');
     } finally {
@@ -41,6 +42,10 @@ export default function Login() {
             autoComplete="username"
             required
           />
+        </label>
+        <label className="block text-sm">
+          Authenticator code (if enabled)
+          <input inputMode="numeric" autoComplete="one-time-code" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" value={twoFactorCode} onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
         </label>
         <label className="block text-sm">
           Password

@@ -12,6 +12,7 @@ import {
   idParam,
   createRoleSchema,
   updateRoleSchema,
+  rolePermissionGrantsSchema,
 } from '@hsms/shared';
 
 export const usersRouter = Router();
@@ -111,6 +112,7 @@ usersRouter.patch(
         fullName?: string;
         status?: 'active' | 'inactive' | 'locked';
         roleIds?: string[];
+        password?: string;
       };
       await service.updateUser(userId, input);
       await audit(req, {
@@ -118,7 +120,7 @@ usersRouter.patch(
         action: 'user.update',
         resource: 'user',
         resourceId: userId,
-        newValues: input,
+        newValues: { ...input, ...(input.password ? { password: '[REDACTED]' } : {}) },
       });
       res.json({ data: { message: 'User updated' }, meta: { request_id: req.requestId } });
     } catch (e) {
@@ -240,6 +242,7 @@ usersRouter.put(
   authed,
   requirePermission('permissions.update'),
   validate(idParam),
+  validate(rolePermissionGrantsSchema),
   async (req, res, next) => {
     try {
       const roleId = req.params.id!;

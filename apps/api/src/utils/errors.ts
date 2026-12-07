@@ -8,7 +8,11 @@ export type ErrorCode =
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
   | 'INVALID_CURRENT_PASSWORD'
-  | 'INVALID_TOKEN';
+  | 'INVALID_TOKEN'
+  | 'INVALID_CODE'
+  | 'INVALID_INPUT'
+  | 'INVALID_CREDENTIALS'
+  | 'TWO_FACTOR_ENABLED';
 
 /** Error envelope per docs/API-SPECIFICATION.md §1 */
 export class AppError extends Error {

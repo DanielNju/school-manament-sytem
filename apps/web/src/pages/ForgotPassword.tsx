@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { api } from '../lib/api';
 
 export default function ForgotPassword() {
   const { user } = useAuth();
@@ -16,7 +17,7 @@ export default function ForgotPassword() {
     setBusy(true);
     setError(null);
     try {
-      await fetch('/api/v1/auth/forgot-password', {
+      await api('/auth/forgot-password', {
         method: 'POST',
         credentials: 'include',
         headers: {

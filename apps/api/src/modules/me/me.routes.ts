@@ -11,9 +11,11 @@ export const meRouter = Router();
 meRouter.get('/', async (req, res) => {
   const p = req.principal!;
   let mustChangePassword = false;
+  let twoFactorEnabled = false;
   try {
-    const [user] = await db.select({ mustChangePassword: users.mustChangePassword }).from(users).where(eq(users.id, p.userId)).limit(1);
+    const [user] = await db.select({ mustChangePassword: users.mustChangePassword, twoFactorEnabled: users.twofaEnabled }).from(users).where(eq(users.id, p.userId)).limit(1);
     mustChangePassword = user?.mustChangePassword ?? false;
+    twoFactorEnabled = user?.twoFactorEnabled ?? false;
   } catch (err) {
     logger.warn({ err, userId: p.userId }, 'Failed to fetch mustChangePassword, defaulting to false');
   }
@@ -24,6 +26,7 @@ meRouter.get('/', async (req, res) => {
     roles: p.roles,
     permissions: p.permissions,
     mustChangePassword,
+    twoFactorEnabled,
   };
   res.json({ data: body, meta: { request_id: req.requestId } });
 });

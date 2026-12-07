@@ -1,4 +1,4 @@
-import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
+import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import AppShell from './layout/AppShell';
 import { NAV } from './layout/nav';
 import { useAuth } from './lib/auth';
@@ -8,11 +8,18 @@ import Dashboard from './pages/Dashboard';
 import ForgotPassword from './pages/ForgotPassword';
 import Login from './pages/Login';
 import ResetPassword from './pages/ResetPassword';
+import Users from './pages/Users';
+import Roles from './pages/Roles';
+import AuditLogs from './pages/AuditLogs';
+import TwoFactor from './pages/TwoFactor';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const location = useLocation();
   if (loading) return <div className="p-6 text-slate-500">Loading…</div>;
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (user.mustChangePassword && location.pathname !== '/change-password') return <Navigate to="/change-password" replace />;
+  return <>{children}</>;
 }
 
 function RequireNoAuth() {
@@ -38,7 +45,11 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="change-password" element={<ChangePassword />} />
-        {NAV.filter((n) => n.to !== '/').map((n) => (
+        <Route path="two-factor" element={<TwoFactor />} />
+        <Route path="users" element={<Users />} />
+        <Route path="roles" element={<Roles />} />
+        <Route path="audit-logs" element={<AuditLogs />} />
+        {NAV.filter((n) => !['/', '/users', '/roles', '/audit-logs', '/two-factor'].includes(n.to)).map((n) => (
           <Route key={n.to} path={n.to} element={<ComingSoon title={n.label} />} />
         ))}
       </Route>

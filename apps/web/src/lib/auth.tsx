@@ -13,7 +13,7 @@ import { api, refreshSession, setAccessToken } from './api';
 interface AuthState {
   user: MeResponse | null;
   loading: boolean;
-  login: (identifier: string, password: string) => Promise<void>;
+  login: (identifier: string, password: string, twoFactorCode?: string) => Promise<void>;
   logout: () => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
   /** UI convenience only — the API enforces permissions. */
@@ -36,10 +36,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     })();
   }, []);
 
-  const login = useCallback(async (identifier: string, password: string) => {
+  const login = useCallback(async (identifier: string, password: string, twoFactorCode?: string) => {
     const res = await api<{ access_token: string }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ identifier, password }),
+      body: JSON.stringify({ identifier, password, ...(twoFactorCode ? { twoFactorCode } : {}) }),
     });
     setAccessToken(res.access_token);
     setUser(await api<MeResponse>('/me'));

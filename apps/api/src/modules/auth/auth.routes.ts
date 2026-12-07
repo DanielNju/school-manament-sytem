@@ -54,10 +54,10 @@ export const authRouter = Router();
 
 authRouter.post('/login', loginLimiter, validate(loginSchema), async (req, res, next) => {
   try {
-    const { identifier, password } = req.body as { identifier: string; password: string };
+    const { identifier, password, twoFactorCode } = req.body as { identifier: string; password: string; twoFactorCode?: string };
     const ctx = { ip: req.ip, userAgent: req.headers['user-agent'] };
     try {
-      const { user, tokens } = await service.login(identifier, password, ctx);
+      const { user, tokens } = await service.login(identifier, password, ctx, twoFactorCode);
       setRefreshCookie(res, tokens.refreshToken, tokens.refreshExpiresAt);
       await audit(req, {
         userId: user.id,
@@ -137,6 +137,29 @@ authRouter.post(
     }
   },
 );
+
+authRouter.post('/two-factor/setup', authenticate(defaultLoader), async (req, res, next) => {
+  try { const result = await service.beginTwoFactor(req.principal!.userId); res.json({ data: result, meta: { request_id: req.requestId } }); }
+  catch (e) { next(e); }
+});
+authRouter.post('/two-factor/confirm', authenticate(defaultLoader), async (req, res, next) => {
+  try {
+    const { code } = (req.body ?? {}) as { code?: string };
+    if (!/^\d{6}$/.test(code ?? '')) throw new AppError(400, 'INVALID_CODE', 'Enter a six-digit authenticator code');
+    await service.confirmTwoFactor(req.principal!.userId, code!);
+    await audit(req, { action: 'auth.two_factor_enabled', resource: 'user', resourceId: req.principal!.userId });
+    res.json({ data: { message: 'Two-factor authentication enabled' }, meta: { request_id: req.requestId } });
+  } catch (e) { next(e); }
+});
+authRouter.post('/two-factor/disable', authenticate(defaultLoader), async (req, res, next) => {
+  try {
+    const { password, code } = (req.body ?? {}) as { password?: string; code?: string };
+    if (!password || !/^\d{6}$/.test(code ?? '')) throw new AppError(400, 'INVALID_INPUT', 'Password and six-digit code are required');
+    await service.disableTwoFactor(req.principal!.userId, password, code!);
+    await audit(req, { action: 'auth.two_factor_disabled', resource: 'user', resourceId: req.principal!.userId });
+    res.json({ data: { message: 'Two-factor authentication disabled' }, meta: { request_id: req.requestId } });
+  } catch (e) { next(e); }
+});
 
 // Forgot password (public, rate limited)
 authRouter.post(
