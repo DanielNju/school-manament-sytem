@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --primary: 30 90 168;
+    --primary-hover: 23 74 139;
+    --accent: 15 157 88;
+    --danger: 220 38 38;
+    --warning: 245 158 11;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900;
+  }
+}
