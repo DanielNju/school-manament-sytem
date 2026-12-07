@@ -1,31 +1,27 @@
 {
   "name": "hsms",
-  "version": "0.1.0",
-  "type": "module",
   "private": true,
-  "description": "CBC School Management System (monorepo)",
-  "packageManager": "pnpm@9.15.9",
-  "engines": {
-    "node": ">=20"
-  },
+  "description": "High School Management System - Kenyan secondary school management platform",
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
   "scripts": {
-    "dev": "pnpm -r --parallel --filter @hsms/api --filter @hsms/web dev",
-    "build": "pnpm -r build",
-    "lint": "eslint .",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
-    "format": "prettier --write .",
-    "db:up": "docker compose up -d",
-    "db:down": "docker compose down",
-    "db:generate": "pnpm --filter @hsms/api db:generate",
-    "db:migrate": "pnpm --filter @hsms/api db:migrate",
-    "db:seed": "pnpm --filter @hsms/api db:seed"
+    "dev": "concurrently \"pnpm --filter api dev\" \"pnpm --filter web dev\"",
+    "build": "pnpm --filter api build && pnpm --filter web build",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:seed": "pnpm --filter api db:seed",
+    "lint": "pnpm --filter api lint && pnpm --filter web lint",
+    "test": "pnpm --filter api test && pnpm --filter web test",
+    "typecheck": "pnpm --filter api typecheck && pnpm --filter web typecheck"
   },
   "devDependencies": {
-    "@eslint/js": "^9.13.0",
-    "eslint": "^9.13.0",
-    "prettier": "^3.3.3",
-    "typescript": "^5.6.3",
-    "typescript-eslint": "^8.11.0"
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
   }
 }
