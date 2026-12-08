@@ -22,7 +22,7 @@ jobs:
       HSMS_INTEGRATION: '1'
       HSMS_TEST_DATABASE_URL: postgres://hsms:hsms@localhost:5432/hsms_test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v4
         with: { version: 9 }
       - uses: actions/setup-node@v4
