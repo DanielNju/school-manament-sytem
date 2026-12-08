@@ -1,6 +1,6 @@
 # High School Management System (HSMS)
 
-A web-based school management platform for Kenyan secondary/senior schools, covering admissions, academics, assessment and report cards, attendance, fees, boarding, discipline, communication and reporting.
+A web-based school management platform for a Kenyan school, with configurable CBC/CBE grade levels and pathways, admissions, assessment and reporting, attendance, fees, boarding, discipline, communication and public website management.
 
 **Design stance:** the academic structure (Grades 10–12 / legacy Forms 1–4), pathways, assessment types and grading are *configuration*, so the system survives the CBE transition.
 
@@ -9,9 +9,10 @@ A web-based school management platform for Kenyan secondary/senior schools, cove
 | Doc | Purpose | Read it when |
 |---|---|---|
 | [CBC-SPECIFICATION.md](CBC-SPECIFICATION.md) | CBC-specific brief, assessment model (levels, competencies, values), report form, DB additions | Building anything assessment- or report-related |
-| [PRINCIPAL-BRIEF-ADDENDUM.md](PRINCIPAL-BRIEF-ADDENDUM.md) | Principal's expanded brief: public website, online admissions, expenses, CBC review workflow, new roles, merged consultation checklist | Planning scope with the school |
+| [PRINCIPAL-BRIEF-ADDENDUM.md](PRINCIPAL-BRIEF-ADDENDUM.md) | Expanded brief: public website, online admissions, expenses, CBC review workflow and documentation status | Planning scope with the school |
+| [PRINCIPAL-CONSULTATION-RESPONSE.md](PRINCIPAL-CONSULTATION-RESPONSE.md) | Research-backed proposed Principal decisions, explicit open school facts and official CBC references | Preparing for Principal review and sign-off |
 | [REQUIREMENTS.md](REQUIREMENTS.md) | Master list of functional (FR-xxx) and non-functional (NFR-xxx) requirements, MVP scope | Deciding *what* to build |
-| [USER-ROLES.md](USER-ROLES.md) | The 16 roles and what each is for | Designing dashboards/accounts |
+| [USER-ROLES.md](USER-ROLES.md) | School, technical, academic, operations and community roles and their responsibilities | Designing dashboards/accounts |
 | [PERMISSIONS.md](PERMISSIONS.md) | `resource.action` permissions, scopes, role matrix | Building auth and guards |
 | [USER-FLOWS.md](USER-FLOWS.md) | Step-by-step workflows per role | Designing screens and APIs |
 | [DATABASE-DESIGN.md](DATABASE-DESIGN.md) | ERD, tables, constraints, indexes | Writing migrations |

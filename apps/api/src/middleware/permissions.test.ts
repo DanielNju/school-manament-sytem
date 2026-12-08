@@ -1,5 +1,8 @@
 import type { NextFunction, Request, Response } from 'express';
 import { describe, expect, it, vi } from 'vitest';
+import { DEFAULT_ROLE_GRANTS, PERMISSIONS, ROLES } from '@hsms/shared';
+import type { Scope } from '@hsms/shared';
+import { SCOPES } from '@hsms/shared';
 import type { Principal } from '../types';
 import type { AppError } from '../utils/errors';
 import { requirePermission } from './permissions';
@@ -35,5 +38,37 @@ describe('requirePermission', () => {
   it('does not treat a different permission as granted', () => {
     const p = principal({ 'students.view': ['SCHOOL'] });
     expect(run({ principal: p }, 'students.delete')?.status).toBe(403);
+  });
+});
+
+const authzMatrix = ROLES.flatMap((role) => PERMISSIONS.map((permission) => [role, permission] as const));
+
+describe('authorization matrix: roles × permissions × scopes', () => {
+  it.each(authzMatrix)('%s grants the configured scopes for %s only', (role, permission) => {
+    const grants = DEFAULT_ROLE_GRANTS[role] ?? [];
+    const expectedScopes = grants
+      .filter((grant) => grant.permission === permission)
+      .map((grant) => grant.scope);
+    const principal: Principal = {
+      userId: 'matrix-user',
+      name: role,
+      email: null,
+      roles: [role],
+      permissions: expectedScopes.length > 0 ? { [permission]: expectedScopes } : {},
+    };
+    const req: Partial<Request> = { principal };
+    const error = run(req, permission);
+
+    if (expectedScopes.length === 0) {
+      expect(error?.status).toBe(403);
+      expect(req.scopes).toBeUndefined();
+      return;
+    }
+
+    expect(error).toBeUndefined();
+    expect(req.scopes).toEqual(expectedScopes);
+    for (const scope of SCOPES) {
+      expect(req.scopes?.includes(scope as Scope)).toBe(expectedScopes.includes(scope));
+    }
   });
 });

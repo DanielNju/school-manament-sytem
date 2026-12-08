@@ -10,6 +10,8 @@ Each permission follows:
 resource.action
 ```
 
+Permission keys are case-sensitive. The API must use keys defined in this document; do not invent aliases such as `manage` when a route is intended to require `create`, `update`, `approve`, or `publish`. Where the API specifies multiple keys (for example `students.view/update`), each action is checked independently. Scope is enforced in addition to the key.
+
 Examples:
 
 ```text
@@ -49,6 +51,7 @@ students.update
 students.delete
 students.export
 students.approve
+students.transfer
 ```
 
 ---
@@ -60,6 +63,7 @@ academic.view
 academic.create
 academic.update
 academic.delete
+academic.manage
 
 classes.view
 classes.create
@@ -99,26 +103,67 @@ assessments.view
 assessments.create
 assessments.update
 assessments.delete
+assessments.lock
+assessments.unlock
+assessments.record
 
 marks.view
 marks.create
 marks.update
 marks.export
+marks.lock
+marks.unlock
+marks.enter
 
 results.view
 results.publish
 results.export
+
+competency.rate
+values.rate
+
+remarks.class
+remarks.principal
+
+progress.read
+
+reportform.generate
+reportform.approve
+reportform.publish
+reportform.view
 ```
 
 ---
 
-# 7. Finance Permissions
+# 7. Curriculum Permissions
+
+```text
+curriculum.manage
+scales.manage
+assessment.review
+assessment.moderate
+rubrics.manage
+```
+
+---
+
+# 8. Finance Permissions
 
 ```text
 fees.view
 fees.create
 fees.update
 fees.delete
+fees.approve
+fees.manage
+fees.structure.manage
+fees.invoice
+fees.read
+fees.payment.record
+fees.payment.reverse
+fees.waiver.request
+fees.waiver.approve
+fees.report
 
 payments.view
 payments.create
@@ -130,11 +175,13 @@ receipts.export
 
 finance_reports.view
 finance_reports.export
+financial_reports.view
+financial_reports.export
 ```
 
 ---
 
-# 8. Communication Permissions
+# 9. Communication Permissions
 
 ```text
 announcements.view
@@ -152,7 +199,7 @@ notifications.send
 
 ---
 
-# 9. Library Permissions
+# 10. Library Permissions
 
 ```text
 books.view
@@ -171,7 +218,7 @@ fines.update
 
 ---
 
-# 10. Boarding Permissions
+# 11. Boarding Permissions
 
 ```text
 dormitories.view
@@ -194,7 +241,7 @@ boarding_attendance.update
 
 ---
 
-# 11. Medical Permissions
+# 12. Medical Permissions
 
 ```text
 medical.view
@@ -207,7 +254,7 @@ Medical permissions should be restricted to authorized medical personnel and des
 
 ---
 
-# 12. Discipline Permissions
+# 13. Discipline Permissions
 
 ```text
 discipline.view
@@ -219,7 +266,7 @@ discipline.export
 
 ---
 
-# 13. Transport Permissions
+# 14. Transport Permissions
 
 ```text
 vehicles.view
@@ -239,7 +286,7 @@ routes.delete
 
 ---
 
-# 14. Inventory Permissions
+# 15. Inventory Permissions
 
 ```text
 inventory.view
@@ -251,7 +298,49 @@ inventory.export
 
 ---
 
-# 15. System Permissions
+# 16. Website & Admissions Permissions
+
+```text
+website.manage
+website.publish
+
+applications.view
+applications.manage
+applications.decide
+applications.convert
+
+contact_messages.read
+contact_messages.reply
+```
+
+---
+
+# 17. Expense & Budget Permissions
+
+```text
+expenses.view
+expenses.create
+expenses.update
+expenses.delete
+expenses.approve
+
+budgets.view
+budgets.create
+budgets.update
+budgets.delete
+budgets.approve
+
+petty_cash.view
+petty_cash.create
+petty_cash.update
+
+financial_reports.view
+financial_reports.export
+```
+
+---
+
+# 18. System Permissions
 
 ```text
 users.view
@@ -275,7 +364,7 @@ audit_logs.view
 
 ---
 
-# 16. Scope
+# 19. Scope
 
 Permissions should support scopes.
 
@@ -317,7 +406,57 @@ This prevents users from accessing unrelated records.
 
 ---
 
-# 17. Permission Enforcement
+## API Route Permission Keys
+
+These keys are also referenced by `API-SPECIFICATION.md` and must remain byte-for-byte identical there:
+
+```text
+applications.create
+assessments.manage
+assignments.grade
+assignments.submit
+discipline.notify_parent
+discipline.parent_notify
+documents.create
+library.loan
+library.manage
+library.read
+payments.manage
+timetable.manage
+timetable.read
+roles.manage
+guardians.manage
+staff.view/create/update/delete
+documents.read/view/create/update/delete
+assignments.view/create/update/delete/submit/grade
+academic.manage
+timetable.manage/read
+calendar.manage
+announcements.create/update/publish
+messages.send
+notifications.manage
+audit.read
+backups.manage
+boarding.manage
+boarding.attendance
+houses.view/manage
+discipline.view/create/update/notify_parent
+medical.manage
+medical.breakglass
+library.manage/loan/read
+transport.manage
+inventory.manage
+expenses.manage
+budgets.manage
+petty_cash.create
+applications.create/view/manage
+```
+
+The shorthand `/` in this inventory denotes separate complete permission keys (for example, `staff.view` and `staff.create`), not a wildcard. Public endpoints explicitly marked `public` do not require an authenticated permission. Staff inbox, CMS, and application administration endpoints remain authenticated.
+
+---
+
+# 20. Permission Enforcement
 
 Permissions must be enforced at:
 

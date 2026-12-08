@@ -15,10 +15,10 @@ Reconciles the Principal's expanded brief ("What I expect the website to contain
 | Expense records and financial reports | **New** | §4 |
 | Staff records and role assignments | Covered | §3.7, `USER-ROLES.md` |
 | Inventory, transport, other modules | Covered, optional | Phase 4 |
-| **Roles:** CBC coordinator, Admissions officer, System administrator | **New / renamed** | §7 |
+| **Roles:** CBC coordinator, Admissions officer, System administrator, Website Editor | Present in role spec; confirmation needed | §7, `USER-ROLES.md` |
 | "Not only marks and averages"; no single universal scale; school-configured scale and conversion | Covered | `CBC-SPECIFICATION.md` §2–3 |
 | Teacher workflow: year/term/grade/learning area → learner/class → evidence → level or score → feedback → **submit for review** → report | Covered; review step clarified | §5 |
-| Consultation checklist (15 questions) | **Merged** | §10 |
+| Principal consultation checklist | **Confirmed** | `PRINCIPAL-CONSULTATION-CONFIRMED.md` |
 
 ## 2. Public School Website (new module)
 
@@ -167,7 +167,7 @@ Each school chooses which stages are active. Returned items carry a reason, and 
 - **Can:** manage curriculum configuration (learning areas, strands, rubrics, rating scales with admin approval), view all assessments, run moderation, review/return submissions, see CBC analytics, manage report templates, view learners flagged for support.
 - **Cannot:** edit finance, manage users, view medical/discipline details, change locked results without the unlock workflow.
 
-New permissions: `website.manage`, `website.publish`, `applications.read/review/decide/convert`, `expenses.*`, `budgets.*`, `assessment.review`, `assessment.moderate`, `curriculum.manage`, `contact_messages.read`.
+New permissions: `website.manage`, `website.publish`, `applications.view/manage/decide/convert`, `expenses.*`, `budgets.*`, `assessment.review`, `assessment.moderate`, `curriculum.manage`, `contact_messages.read`.
 
 ## 8. Privacy and Safety Considerations for the Public Side
 
@@ -205,61 +205,24 @@ The principal listed five areas. Recommended sequence, with the reason for each:
 | Phase 3 | Public website CMS (FR-230–237) and online admissions (FR-240–249) |
 | Phase 4 | Expenses, budgets, petty cash reports (FR-250–257) if not delivered earlier |
 
-## 10. Merged Consultation Checklist (with recommended default assumptions)
+## 10. Principal Consultation (confirmed decisions)
 
-Use this in the management meeting. If the school can't answer yet, development proceeds on the **default** and the item stays open.
-
-### 1. School structure
-| Question | Default assumption until answered |
-|---|---|
-| Which grades are offered? | Configurable PP1–Grade 12; enable only what the school runs |
-| How many learners, streams, teachers? | Design for 1,500 learners / 80 staff; scale tested to 3,000 |
-| Day, boarding, or both? | Day school; boarding is an optional later module |
-
-### 2. CBC assessment
-| Question | Default |
-|---|---|
-| Current assessment and report-card formats? | **Need a sample.** Build the template from the school's real form |
-| How are performance levels recorded per grade/learning area? | Level and marks both supported; mode set per assessment; scales per grade band |
-| Who enters, checks, approves? | Teacher → CBC coordinator (optional) → Deputy → Principal |
-
-### 3. Admissions and fees
-| Question | Default |
-|---|---|
-| Online applications? | Yes, phase 3; enquiry form earlier |
-| Fee structures, payment methods, receipt format? | Manual recording (cash, bank, M-Pesa reference) first; M-Pesa integration later; need sample receipt and fee structure |
-| Transport, boarding, meals, inventory? | Optional modules after the MVP |
-
-### 4. Parents and communication
-| Question | Default |
-|---|---|
-| Parents log in to view reports, attendance, fees? | Yes |
-| Channel for announcements? | In-app + email at launch; SMS added with provider budget; WhatsApp later |
-| Separate accounts for multiple children? | One parent account linked to several children |
-
-### 5. Deployment and access
-| Question | Default |
-|---|---|
-| Existing domain and website? | Plan a new site on the school's domain; keep the old one until cut-over |
-| Who manages the system; devices and internet? | Name a **system champion** (e.g. deputy or ICT teacher); design for low-end Android phones and unstable connections |
-| Who may view or change sensitive records? | Per `PERMISSIONS.md`, reviewed and signed off by the Principal |
+See `PRINCIPAL-CONSULTATION-CONFIRMED.md` for the current working baseline drafted as a Principal-response scenario. It is not actual Principal confirmation; obtain the listed school records and sign-off before production configuration. The research-backed draft in `PRINCIPAL-CONSULTATION-RESPONSE.md` is retained for reference.
 
 **Additional items the brief didn't ask but we need:**
-1. Written guardian consent for photos and data processing, and who the school's data-protection contact is.
+1. Guardian consent for optional public-facing learner photos, plus an approved privacy notice and lawful basis for each processing purpose. ODPC guidance distinguishes consent from other lawful bases; do not bundle optional gallery consent with core education records. See the [Data Protection Act, section 33](https://www.odpc.go.ke/wp-content/uploads/2024/02/TheDataProtectionAct__No24of2019.pdf) and [ODPC Guidance Notes for Processing Children's Data](https://www.odpc.go.ke/wp-content/uploads/2025/11/ODPC-%E2%80%93-Guidance-Note-for-Processing-Childrens-Data.pdf). Also identify the school's data-protection contact.
 2. Budget for hosting, domain, SMS and any payment-gateway fees.
 3. Who supplies existing learner data, in what format, and the cut-off date for migration.
 4. Target go-live term and any dates to avoid (exams, report-card weeks).
 
-## 11. Documents to Update (tracking)
+## 11. Documentation Finalization Status
 
 | Document | Update needed |
 |---|---|
-| `REQUIREMENTS.md` | Reference FR-230 to FR-276 from this addendum |
-| `USER-ROLES.md` | Add CBC Coordinator, Website Content Editor; rename Student → Learner |
-| `PERMISSIONS.md` | Add permissions in §7 |
-| `DATABASE-DESIGN.md` | Add admissions, expenses, website (`pages`, `posts`, `galleries`, `media`, `contact_messages`) and assessment-review tables |
-| `API-SPECIFICATION.md` | Add `/public/*` (unauthenticated, read-only), `/applications`, `/expenses`, `/website/*`, `/assessment-reviews` |
-| `UI-UX-SPECIFICATION.md` | Add public site layouts, application form wizard, CMS editor, CBC coordinator dashboard |
-| `SECURITY.md` | Add public-form, consent and applicant-data controls from §8 |
-| `TESTING.md` | Add E2E: submit application → convert to learner; submit-for-review chain; public-site accessibility and SEO checks |
-| `ROADMAP.md` | Apply §9 |
+| `USER-ROLES.md` | CBC Coordinator, Admissions Officer and Website Editor sections exist. Review role permission identifiers against `PERMISSIONS.md` before implementation. |
+| `PERMISSIONS.md` + `API-SPECIFICATION.md` | Route permission references are inventoried in both documents; API keys must be exact catalog keys. Event names are not permission keys. |
+| `DATABASE-DESIGN.md` + `CBC-SPECIFICATION.md` | CBC result modes, evidence, feedback, review records, immutable scale/template versions, and separation of school results from KNEC imports are specified. |
+| `USER-FLOWS.md` | Teacher submission, review, locked correction, report publication, admissions, and website flows are specified; CBC flow now calls out scale versions and KNEC separation. |
+| `PRINCIPAL-CONSULTATION-CONFIRMED.md` | Scenario-based working baseline documented; real Principal approval and school artifacts remain outstanding. `PRINCIPAL-CONSULTATION-RESPONSE.md` retained as research reference. |
+
+Other requirements in this addendum are proposals that must be prioritized against the roadmap and approved scope; listing an FR number does not mean its implementation is complete.

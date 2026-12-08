@@ -82,7 +82,7 @@ erDiagram
 | `schools` | id, name, logo_url, motto, address, phone, email, website, registration_no, settings jsonb |
 | `academic_years` | id, school_id, name (`2026`), start_date, end_date, status (`planned/active/closed/archived`) — one active per school |
 | `terms` | id, academic_year_id, name, sequence, start_date, end_date, status |
-| `grade_levels` | id, school_id, name (`Grade 10`, `Form 3`), sequence, is_legacy |
+| `grade_levels` | id, school_id, school_level_id NULL, name (`Grade 10`, `Form 3`), sequence, default_rating_scale_id NULL, is_legacy |
 | `pathways` | id, school_id, name, parent_id NULL (for sub-options), is_active |
 | `departments` | id, name, head_staff_id |
 | `subjects` | id, department_id, code, name, category, is_compulsory, is_active |
@@ -100,6 +100,13 @@ erDiagram
 | `student_guardians` | student_id, guardian_id, relationship, is_primary, is_emergency, can_view_fees, can_view_discipline, can_view_medical |
 | `staff` | id, user_id, employee_no, tsc_no NULL, first_name, last_name, gender, phone, email, department_id, employment_type, status, hired_on, qualifications jsonb |
 | `student_transfers` | id, student_id, direction (`in/out`), other_school, date, reason, status |
+| `admission_intakes` | id, name, academic_year_id, grade_level_id, opens_at, closes_at, capacity, waitlist_limit, status |
+| `applications` | id, intake_id, learner_first_name, learner_last_name, learner_dob, learner_gender, previous_school, grade_applied_for, status (`submitted/under_review/interview/offered/accepted/enrolled/waitlisted/declined/withdrawn`), application_fee_cents, submitted_at, reviewed_by, reviewed_at, decision_reason |
+| `application_guardians` | id, application_id, first_name, last_name, relationship, phone, email, address, occupation, is_primary |
+| `application_documents` | id, application_id, category (`birth_cert/report_form/photo/other`), file_key, mime, size, uploaded_at |
+| `application_status_history` | id, application_id, from_status, to_status, changed_by, changed_at, comment |
+| `interviews` | id, application_id, scheduled_at, location, interviewer_id, outcome, notes |
+| `offers` | id, application_id, offer_letter_template_id, issued_at, expires_at, accepted_at, fee_invoice_id |
 
 ### 3.4 Attendance
 | Table | Key columns |
@@ -107,19 +114,53 @@ erDiagram
 | `attendance_sessions` | id, class_id, date, period_id NULL, taken_by, submitted_at — unique (class_id, date, period_id) |
 | `attendance_records` | id, session_id, student_id, status (`present/absent/late/excused`), note — unique (session_id, student_id) |
 
-### 3.5 Assessment & Results
+### 3.5 Assessment & Results (CBC)
+
 | Table | Key columns |
 |---|---|
+| `school_levels` | id, school_id, code (`LOWER_PRIMARY`), name, sequence, pathway_type (`age_based/stage_based`), is_active |
+| `learning_areas` | id, school_id, code, name, school_level_id, is_core, is_active |
+| `strands` | id, learning_area_id, grade_level_id, name, sequence |
+| `sub_strands` | id, strand_id, name, sequence |
+| `learning_outcomes` | id, sub_strand_id, code, description |
+| `competencies` | id, school_id, code, name, description, sequence, is_active |
+| `values_catalogue` | id, school_id, code, name, description, sequence, is_active |
+| `pcis` | id, school_id, code, name, is_active |
+| `rating_scales` | id, school_id, name, kind (`levels/rubric`), is_active |
+| `rating_scale_versions` | id, scale_id, version, status (`draft/approved/retired`), effective_from_term_id, effective_to_term_id NULL, approved_by, approved_at; unique (scale_id, version) |
+| `rating_levels` | id, scale_version_id, code, band_name, points, descriptor, colour, sequence |
+| `score_bands` | id, scale_version_id, min_percent, max_percent, level_id |
+| `rubrics` | id, learning_area_id NULL, name, scale_id, derivation_rule (`avg_round/lowest/highest`) |
+| `rubric_criteria` | id, rubric_id, name, sequence |
 | `assessment_types` | id, name (`CAT`, `Project`, `End-term`), is_active |
-| `grading_scales` | id, name, is_default |
-| `grading_bands` | id, scale_id, grade, min_score, max_score, points, remark |
-| `assessments` | id, term_id, assessment_type_id, name, weight_percent, grading_scale_id, status (`draft/open/locked/published`), opens_at, closes_at |
-| `assessment_subjects` | id, assessment_id, class_id, subject_id, max_marks, teacher_id, status, locked_at, locked_by — unique (assessment_id, class_id, subject_id) |
-| `marks` | id, assessment_subject_id, student_id, score numeric(6,2) NULL, status (`entered/absent/exempt`), entered_by, updated_by — unique (assessment_subject_id, student_id); CHECK score ≥ 0 |
-| `mark_changes` | id, mark_id, old_score, new_score, reason, changed_by, changed_at (append-only) |
-| `unlock_requests` | id, assessment_subject_id, requested_by, reason, status, decided_by |
-| `result_summaries` | id, student_id, term_id, assessment_id NULL, total, mean, grade, points, class_position, stream_position, computed_at |
-| `report_cards` | id, student_id, term_id, class_id, class_teacher_comment, principal_comment, status (`draft/approved/published`), pdf_url, generated_at, published_at |
+| `assessments` | id, term_id NULL, assessment_type_id, name, mode (`marks/level/rubric`), scale_version_id NULL, weight_percent NULL, counts_to_term boolean, source (`school/knec_import`), source_cycle NULL, source_reference NULL, imported_at NULL, status (`draft/open/locked/published`), opens_at, closes_at |
+| `assessment_targets` | id, assessment_id, class_id, learning_area_id, strand_id NULL, sub_strand_id NULL, outcome_id NULL, max_marks NULL, teacher_id, status (`draft/submitted/returned/approved/locked`), locked_at, locked_by — unique (assessment_id, class_id, learning_area_id) |
+| `assessment_results` | id, target_id, learner_id, score NULL, level_id NULL, status (`entered/absent/exempt/not_assessed`), remark, entered_by — unique (target_id, learner_id); CHECK result shape matches mode |
+| `rubric_results` | id, result_id, criterion_id, level_id |
+| `assessment_evidence` | id, result_id, file_id, note |
+| `result_changes` | id, result_id, old_score, old_level_id, new_score, new_level_id, reason, changed_by (append-only) |
+| `term_learning_area_results` | id, learner_id, term_id, learning_area_id, scale_version_id NULL, points numeric NULL, level_id NULL, computed_at, calculation_version, is_override, override_reason |
+| `learner_feedback` | id, learner_id, term_id, learning_area_id NULL, strengths, areas_for_improvement, next_steps, remark, authored_by, status (`draft/submitted/approved`) |
+| `competency_ratings` | id, learner_id, term_id, competency_id, scale_version_id, level_id, comment, rated_by |
+| `value_ratings` | id, learner_id, term_id, value_id, scale_version_id, level_id, comment, rated_by |
+| `pci_records` | id, learner_id, term_id, pci_id, learning_area_id NULL, evidence_note, recorded_by |
+| `cocurricular_records` | id, learner_id, term_id, activity, level_id NULL, comment |
+| `learner_support_flags` | id, learner_id, term_id, learning_area_id NULL, reason, status, raised_by |
+| `report_forms` | id, learner_id, term_id, class_id, class_teacher_remark, principal_remark, status (`draft/in_review/returned/approved/published`), template_version_id, pdf_file_id, published_at |
+| `report_template_versions` | id, school_level_id, name, version, layout jsonb, approved_by, approved_at; immutable after use |
+| `comment_bank` | id, scope (`learning_area/competency/overall`), level_id, text, language |
+| `assessment_reviews` | id, target_id, reviewer_id, stage (`cbc_moderation/academic_approval/principal_approval`), decision (`approved/returned`), comment, decided_at |
+| `moderation_samples` | id, target_id, learner_id, sampled_by, notes, decided_at |
+
+**Rules:**
+- Exactly one result per `(target, learner)`.
+- A results row must match its assessment's `mode` (marks need `score`; levels need `level_id`; rubric needs `rubric_results`).
+- Scale versions are immutable once used; configuration changes create a new version effective from a selected term. Historical results retain their original scale version.
+- Score→level conversion happens in one shared function so reports and screens always agree.
+- School formative and summative assessment aggregation is configuration and is distinct from KNEC's national KPSEA/KJSEA calculation. Store KNEC imports as externally sourced results with the applicable assessment cycle and source; never recompute them using the school's classroom weights.
+- Do not combine learning-area outcomes into a learner rank or single aggregate by default. Any school ranking policy requires an explicit, approved configuration and remains separate from official KNEC reporting.
+- Locked targets reject writes; `result_changes` records every correction.
+- `term_learning_area_results` is derived (recomputed on lock/override) and never edited by hand without a reason.
 
 ### 3.6 Finance
 | Table | Key columns |
@@ -186,17 +227,44 @@ Rule: **the ledger is append-only.** Balances are computed from invoices − all
 | `documents` | id, owner_type, owner_id, category, file_key, mime, size, uploaded_by, is_restricted |
 | `settings` | key, value jsonb, updated_by |
 | `sequences` | name, last_value — admission/receipt/invoice number generators |
+| `pages` | id, slug (unique), title, content, layout, is_public, published_at, updated_by |
+| `posts` | id, slug (unique), title, excerpt, content, category, featured_image, is_public, published_at, author_id |
+| `galleries` | id, title, description, cover_image, is_public |
+| `gallery_images` | id, gallery_id, file_key, caption, sequence |
+| `media` | id, file_key, mime, size, alt_text, uploaded_by |
+| `contact_messages` | id, name, email, phone, subject, body, status (`new/in_progress/resolved`), assigned_to, replied_at, reply_body |
+
+### 3.11 Expenses & Budgets
+| Table | Key columns |
+|---|---|
+| `expense_categories` | id, name, description, is_active |
+| `vendors` | id, name, contact_person, phone, email, address, bank_details jsonb |
+| `expenses` | id, category_id, vendor_id NULL, date, amount_cents, payment_method, reference, description, attachment_key, recorded_by, approved_by, status (`draft/submitted/approved/paid/rejected`), approval_threshold_cents |
+| `expense_approvals` | id, expense_id, approver_id, decision, comment, decided_at |
+| `budgets` | id, academic_year_id, term_id NULL, name, total_cents |
+| `budget_lines` | id, budget_id, category_id, allocated_cents, spent_cents (derived) |
+| `petty_cash_entries` | id, date, amount_cents, type (`in/out`), category, description, recorded_by, approved_by |
 
 ## 4. Key Constraints & Business Rules in the DB
 
 1. One **active** academic year and term per school (partial unique index).
-2. `marks.score ≤ assessment_subjects.max_marks` enforced by trigger and application.
-3. A student has at most one active enrolment per academic year.
+2. `assessment_results.score ≤ assessment_targets.max_marks` enforced by trigger and application.
+3. A learner has at most one active enrolment per academic year.
 4. Timetable uniqueness constraints block teacher, class and room double-booking.
 5. `payments.reference` unique per method prevents duplicate M-Pesa codes.
-6. Locked `assessment_subjects` reject mark writes (trigger + service check).
-7. `audit_logs`, `mark_changes`, ledger tables are append-only (no UPDATE/DELETE grants for the app role).
+6. Locked `assessment_targets` reject result writes (trigger + service check).
+7. `audit_logs`, `result_changes`, ledger tables are append-only (no UPDATE/DELETE grants for the app role).
 8. Sensitive columns (`*_enc`) are encrypted at application level (AES-256-GCM; key outside the DB).
+9. `assessment_results` must match assessment `mode`: marks need `score`; levels need `level_id`; rubric needs `rubric_results`.
+10. Score→level conversion uses a single shared function for consistency.
+11. `term_learning_area_results` is derived and recomputed on lock/override only.
+12. Application status transitions are enforced by trigger (no invalid jumps).
+13. Expense approval threshold: recorder cannot approve own expense above threshold.
+14. A result, rating, or generated report records the exact rating-scale and report-template versions used so published history is reproducible.
+15. KNEC assessment records retain source, assessment cycle, and imported result payload/reference; school aggregation cannot overwrite them.
+16. KNEC-imported assessments are read-only to ordinary school users; corrections preserve the original import and its source/audit trail.
+
+## 5. Indexing (examples)
 
 ## 5. Indexing (examples)
 ```sql
@@ -204,7 +272,7 @@ CREATE INDEX ON students (last_name, first_name);
 CREATE INDEX students_trgm ON students USING gin ((first_name||' '||last_name) gin_trgm_ops);
 CREATE INDEX ON enrolments (class_id) WHERE status = 'active';
 CREATE INDEX ON attendance_records (student_id, session_id);
-CREATE INDEX ON marks (student_id);
+CREATE INDEX ON assessment_results (learner_id, target_id);
 CREATE INDEX ON invoices (fee_account_id, status);
 CREATE UNIQUE INDEX one_active_year ON academic_years (school_id) WHERE status = 'active';
 ```
@@ -219,4 +287,4 @@ CREATE UNIQUE INDEX one_active_year ON academic_years (school_id) WHERE status =
 | Backups | Daily for 30 days, monthly for 12 months |
 
 ## 7. Seed Data
-Roles, permissions (from PERMISSIONS.md), default grading scale, assessment types, discipline categories, fee categories, periods, and a Super Admin user.
+Roles, permissions (from PERMISSIONS.md), curriculum catalogue references, and assessment types may be seeded. Do not seed a school classroom rating scale or report template as approved until the Principal provides and approves the school's form and scale. If KJSEA reference levels are loaded for display, label them as an external national reference, not the school's classroom scale. Also seed values, PCIs, co-curricular categories, discipline categories, fee categories, periods, configured school levels, and a Super Admin user.

@@ -46,7 +46,7 @@ gantt
 
 | Task | Deliverable |
 |---|---|
-| Confirm requirements with the pilot school; settle open questions (grading model, day/boarding, SMS budget) | Signed-off MVP scope |
+| Prepare working requirements baseline (see `PRINCIPAL-CONSULTATION-CONFIRMED.md`); obtain actual school records and approvals | Reviewable MVP scope; school-specific sign-off remains a release gate |
 | Monorepo setup (pnpm workspaces), TypeScript, ESLint, Prettier, Husky | Repo |
 | CI pipeline (lint, test, build), preview deploys | Green pipeline |
 | Docker Compose: Postgres, Redis | One-command dev environment |
@@ -57,21 +57,22 @@ gantt
 
 **Exit criteria:** a user can log in, see a role-based empty dashboard, and every request is logged and permission-checked.
 
-## 4. Phase 1: Core Academics (Weeks 3–15)
+## 4. Phase 1: Core CBC Academics (Weeks 3–15)
 
 | Sprint (2 wks) | Scope (FR refs) | Key deliverables |
 |---|---|---|
-| S1 | School profile, academic years/terms, grades, streams, pathways, subjects (FR-020–026, FR-180–181) | Setup screens and APIs |
-| S2 | Staff/teacher records, class–subject–teacher allocation (FR-070–072) | Teacher assignments |
-| S3 | Students, guardians, admission wizard, CSV import, documents (FR-010–017) | Admission to enrolment |
+| S1 | School profile, academic years/terms, school levels, grades, streams, pathways, learning areas, strands (FR-200–201, FR-180–181) | CBC curriculum setup screens and APIs |
+| S2 | Staff/teacher records, class–learning-area–teacher allocation, departments (FR-070–072, FR-200) | Teacher assignments per learning area |
+| S3 | Learners, guardians, admission wizard, CSV import, documents (FR-010–017, FR-200) | Admission to enrolment |
 | S4 | Attendance, parent absence notification (in-app first) (FR-050–053) | Mobile attendance UI |
-| S5 | Assessments, grading scales, marks grid, import, locking, unlock requests (FR-030–036) | Marks entry with audit |
-| S6 | Results computation, positions, analysis, report-card PDF, comments, approvals, publishing (FR-037–040) | End-to-end term results |
-| (buffer) | Admin dashboard, teacher dashboard, global search, exports, bug-fixing, security pass (FR-170–173, FR-191) | Hardening |
+| S5 | Rating scales (per grade band), score bands, assessment types, assessments setup, marks/level/rubric entry grids, import, locking, unlock requests (FR-202–205, FR-210–216) | CBC assessment entry with audit |
+| S6 | Aggregation, competency/values rating, learner feedback, support flags, progress profile, report-form PDF (configurable template), approval workflow, publishing (FR-217–226) | End-to-end CBC term results |
+| (buffer) | Admin/Principal/CBC Coordinator/Teacher dashboards, global search, exports, bug-fixing, security pass (FR-170–173, FR-191) | Hardening |
 
 **Exit criteria**
-- A full exam cycle completes in staging with real-sized data (1,200 students).
-- Report cards match the school's manual calculation for a 100-student sample.
+- A full CBC assessment cycle completes in staging with real-sized data (1,200 learners).
+- Report forms match the school's approved template for a 100-learner sample (PP, Lower Primary, Upper Primary, Junior School).
+- Learning-area levels, competencies, values, and support flags compute correctly per configured scales and weights.
 - Authorisation matrix tests pass; E1–E6 E2E journeys green.
 
 ## 5. Phase 2: Finance (Weeks 15–22)
@@ -139,10 +140,10 @@ gantt
 
 | ID | Milestone | Target week |
 |---|---|---|
-| M0 | Requirements signed off, repo and CI live | 3 |
-| M1 | Setup, students, staff modules demoable | 9 |
-| M2 | Attendance + marks entry in staging | 13 |
-| M3 | Report cards generated and verified | 15 |
+| M0 | Requirements confirmed, repo and CI live | 3 |
+| M1 | Setup, learners, staff, curriculum modules demoable | 9 |
+| M2 | Attendance + CBC assessment entry in staging | 13 |
+| M3 | CBC report forms generated and verified | 15 |
 | M4 | Fees and receipts complete | 22 |
 | M5 | UAT passed, pilot ready | 26 |
 | **M6** | **MVP go-live at term start** | **28** |

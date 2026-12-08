@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
 
@@ -7,6 +7,7 @@ export default function Login() {
   const { user, login } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -17,7 +18,7 @@ export default function Login() {
     setBusy(true);
     setError(null);
     try {
-      await login(identifier, password);
+      await login(identifier, password, twoFactorCode || undefined);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not sign in. Check your connection.');
     } finally {
@@ -43,6 +44,10 @@ export default function Login() {
           />
         </label>
         <label className="block text-sm">
+          Authenticator code (if enabled)
+          <input inputMode="numeric" autoComplete="one-time-code" className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2" value={twoFactorCode} onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
+        </label>
+        <label className="block text-sm">
           Password
           <input
             type="password"
@@ -64,6 +69,11 @@ export default function Login() {
         >
           {busy ? 'Signing in…' : 'Sign in'}
         </button>
+        <p className="text-sm text-center">
+          <Link to="/forgot-password" className="text-blue-700 hover:underline">
+            Forgot password?
+          </Link>
+        </p>
       </form>
     </div>
   );
