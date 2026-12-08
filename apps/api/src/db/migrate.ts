@@ -1,6 +1,14 @@
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
-import { db, pool } from './client';
+import { execSync } from 'child_process';
+import { config } from '../config';
 
-await migrate(db, { migrationsFolder: './drizzle' });
-console.log('Migrations applied');
-await pool.end();
+console.log('Running database migrations...');
+
+try {
+  execSync(`psql "${config.databaseUrl}" -f src/db/schema.sql`, {
+    stdio: 'inherit',
+  });
+  console.log('Migrations applied successfully.');
+} catch (err) {
+  console.error('Migration failed:', err);
+  process.exit(1);
+}

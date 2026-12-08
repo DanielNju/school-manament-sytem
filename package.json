@@ -1,13 +1,13 @@
 {
   "name": "hsms",
-  "version": "0.1.0",
-  "type": "module",
   "private": true,
-  "description": "CBC School Management System (monorepo)",
-  "packageManager": "pnpm@9.15.9",
-  "engines": {
-    "node": ">=20"
-  },
+  "description": "High School Management System - Kenyan secondary school management platform",
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
   "scripts": {
     "dev": "pnpm -r --parallel --filter @hsms/api --filter @hsms/web dev",
     "build": "pnpm -r build",
