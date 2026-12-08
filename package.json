@@ -23,12 +23,12 @@
     "db:seed": "pnpm --filter @hsms/api db:seed"
   },
   "devDependencies": {
-    "@eslint/js": "^9.13.0",
-    "eslint": "^9.13.0",
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.3.3",
-    "typescript": "^5.6.3",
+    "typescript": "^7.0.2",
     "typescript-eslint": "^8.11.0"
   },
   "lint-staged": {
